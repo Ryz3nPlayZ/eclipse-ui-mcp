@@ -1,0 +1,28 @@
+{
+  "open_patient": {
+    "description": "Search for a patient by ID in User Home and open them.",
+    "params": ["patient_id"],
+    "steps": [
+      {"do": "window", "name": "user_home"},
+      {"do": "click_text", "text": "TODO: label or placeholder text of the patient search box", "dx": 0,
+       "note": "click the patient search box (or use click_image with a saved picture of it)"},
+      {"do": "type", "text": "{patient_id}", "clear": true},
+      {"do": "key", "keys": "enter", "expect": "{patient_id}", "timeout": 30},
+      {"do": "click_text", "text": "{patient_id}", "clicks": 2, "nth": 2,
+       "note": "TODO-CHECK: double-click the patient in the results (nth=2 skips the search box itself)"},
+      {"do": "window", "name": "eclipse"},
+      {"do": "wait_text", "text": "{patient_id}", "timeout": 60}
+    ]
+  },
+  "export_plan": {
+    "description": "Right-click the plan, Export, then the destination preset.",
+    "params": ["plan_id", "preset"],
+    "steps": [
+      {"do": "window", "name": "eclipse"},
+      {"do": "click_text", "text": "{plan_id}", "button": "right", "expect": "Export"},
+      {"do": "click_text", "text": "Export", "expect": "{preset}"},
+      {"do": "click_text", "text": "{preset}"},
+      {"do": "wait_text", "text": "TODO: text shown when the export has finished", "timeout": 300, "optional": true}
+    ]
+  }
+}

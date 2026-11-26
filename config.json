@@ -1,0 +1,20 @@
+{
+  "windows": {
+    "eclipse": "External Beam Planning",
+    "user_home": "^User Home$"
+  },
+  "default_window": "eclipse",
+
+  "max_screenshot_edge": 1568,
+  "ocr_upscale": 2,
+  "settle_seconds": 0.5,
+  "dry_run": false,
+
+  "needs_human_words": ["authoriz", "approve", "delete", "remove", "sign in", "password"],
+  "allowed_clicks": [],
+  "stop_if_visible": ["Authorization for export", "Password", "Sign in"],
+  "blocked_keys": ["alt+f4", "ctrl+alt+delete", "win+r", "win+l"],
+
+  "anchors_dir": "anchors",
+  "log_dir": "logs"
+}
