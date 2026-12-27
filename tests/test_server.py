@@ -6,7 +6,8 @@ def test_server_exposes_the_tools():
     names = {t.name for t in asyncio.run(mcp.list_tools())}
     assert {"screenshot", "read_screen", "find_text", "click_text", "click_at", "click_image", "save_anchor",
             "type_text", "press_key", "wait_for_text", "list_tasks", "run_task", "open_patient",
-            "export_plan"} <= names
+            "export_plan",
+            "hover_text", "scroll"} <= names
 
 
 def test_tasks_file_is_valid():

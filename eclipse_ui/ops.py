@@ -132,6 +132,11 @@ class Ops:
             if self.visible(t, fresh=False):
                 raise NeedsHuman(f"'{t}' is on screen; a person needs to handle it. Nothing was done.")
 
+    def _check_screen(self):
+        """Fresh look at the window; stop if something on it needs a person. Run before every action."""
+        self.lines()
+        self._guard_screen()
+
     # ---------------------------------------------------------------- acting
     def _click_window_px(self, x, y, button="left", clicks=1):
         """x, y in full-resolution window pixels."""
@@ -147,7 +152,8 @@ class Ops:
         time.sleep(self.cfg.get("settle_seconds", 0.5))
 
     def click_text(self, text, button="left", clicks=1, nth=1, dx=0, dy=0, min_score=0.8):
-        ms = ocr.find(self.lines(), text, min_score)
+        self._check_screen()
+        ms = ocr.find(self._lines, text, min_score)
         if len(ms) < nth:
             raise UIError(f"'{text}' not found on screen (looked for match #{nth}). "
                           f"Closest text visible: {self._nearby_text(text)}")
@@ -161,7 +167,7 @@ class Ops:
         return {"clicked": m.text, "at": [round(x * self.scale), round(y * self.scale)], "score": round(m.score, 2)}
 
     def click_at(self, x, y, button="left", clicks=1):
-        self.capture()
+        self._check_screen()
         self._click_window_px(x / self.scale, y / self.scale, button, clicks)
         self.log(action="click_at", x=x, y=y, button=button, clicks=clicks)
         return {"clicked_at": [x, y]}
@@ -170,7 +176,8 @@ class Ops:
         path = self.anchors / f"{name}.png"
         if not path.exists():
             raise UIError(f"no saved anchor '{name}'. Saved anchors: {self.list_anchors()}")
-        full = self.capture()
+        self._check_screen()
+        full = self._full
         score, box = match.find_image(full, Image.open(path).convert("RGB"))
         if score < threshold:
             raise UIError(f"anchor '{name}' not found on screen (best match {score:.2f} < {threshold})")
@@ -196,7 +203,7 @@ class Ops:
             raise UIError("text longer than 500 characters")
         if not text.isascii():
             raise UIError("only plain ASCII text can be typed")
-        self.lines()
+        self._check_screen()
         for w in ("password", "passcode", "sign in", "log on", "login"):
             if self.visible(w, fresh=False):
                 self.log(action="refused", reason=f"'{w}' on screen")
@@ -216,6 +223,7 @@ class Ops:
         if combo in [k.lower() for k in self.cfg.get("blocked_keys", [])]:
             raise UIError(f"'{keys}' is blocked")
         parts = [KEYS.get(p, p) for p in combo.split("+")]
+        self._check_screen()
         if not self.cfg.get("dry_run"):
             self.focus()
             for _ in range(max(1, min(int(repeat), 50))):
@@ -223,6 +231,39 @@ class Ops:
             time.sleep(self.cfg.get("settle_seconds", 0.5))
         self.log(action="key", keys=keys, repeat=repeat)
         return {"pressed": keys}
+
+    def hover_text(self, text, nth=1):
+        """Move the mouse onto text without clicking, to open a submenu."""
+        self._check_screen()
+        ms = ocr.find(self._lines, text, 0.8)
+        if len(ms) < nth:
+            raise UIError(f"'{text}' not found on screen. Closest text visible: {self._nearby_text(text)}")
+        x, y = ms[nth - 1].center
+        if not self.cfg.get("dry_run"):
+            self.focus()
+            pyautogui.moveTo(round(self.origin[0] + x), round(self.origin[1] + y), duration=0.15)
+            time.sleep(self.cfg.get("settle_seconds", 0.5))
+        self.log(action="hover", query=text, found=ms[nth - 1].text)
+        return {"hovering": ms[nth - 1].text}
+
+    def scroll(self, x, y, direction="down", notches=3):
+        """Turn the mouse wheel over a point (screenshot pixels), e.g. over a long plan list."""
+        if direction not in ("up", "down"):
+            raise UIError("direction must be 'up' or 'down'")
+        self._check_screen()
+        wx, wy = x / self.scale, y / self.scale
+        w, h = self._full.size
+        if not (0 <= wx < w and 0 <= wy < h):
+            raise UIError(f"point ({x},{y}) is outside the window")
+        notches = max(1, min(int(notches), 30))
+        if not self.cfg.get("dry_run"):
+            self.focus()
+            pyautogui.moveTo(round(self.origin[0] + wx), round(self.origin[1] + wy), duration=0.15)
+            # on Windows pyautogui passes this straight through as wheel delta; one notch is 120
+            pyautogui.scroll(120 * notches * (1 if direction == "up" else -1))
+            time.sleep(self.cfg.get("settle_seconds", 0.5))
+        self.log(action="scroll", x=x, y=y, direction=direction, notches=notches)
+        return {"scrolled": direction, "notches": notches}
 
     def wait_for_text(self, text, timeout=30, gone=False):
         end = time.time() + timeout

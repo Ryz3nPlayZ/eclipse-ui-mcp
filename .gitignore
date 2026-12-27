@@ -3,3 +3,4 @@ __pycache__/
 logs/
 # Saved pictures can show patient data. Keep only generic UI pieces (empty boxes, icons) and check before committing.
 anchors/*.png
+.venv/

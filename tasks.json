@@ -1,4 +1,15 @@
 {
+  "open_external_beam": {
+    "description": "Open External Beam Planning from the Quick Links menu (found by text, so its position does not matter).",
+    "params": [],
+    "steps": [
+      {"do": "window", "name": "user_home"},
+      {"do": "click_text", "text": "Quick Links", "expect": "External Beam Planning",
+       "note": "TODO-CHECK: confirm which window has Quick Links"},
+      {"do": "click_text", "text": "External Beam Planning"},
+      {"do": "window", "name": "eclipse"}
+    ]
+  },
   "open_patient": {
     "description": "Search for a patient by ID in User Home and open them.",
     "params": ["patient_id"],

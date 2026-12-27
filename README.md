@@ -24,6 +24,7 @@ It is an **MCP server**, so any LLM harness that supports MCP can use it as a se
 | `screenshot()` | Image of the Eclipse window only |
 | `find_text(text)` | Where a word is on screen |
 | `click_text(text, button, clicks, nth, dx, dy)` | Click a word, or a spot next to it |
+| `hover_text(text)` / `scroll(x, y, direction)` | Open a submenu / move through a long list |
 | `click_image(name)` / `save_anchor(...)` / `list_anchors()` | Click a saved picture / save one / list them |
 | `click_at(x, y)` | Click a point (last resort) |
 | `type_text(text)` / `press_key(keys)` | Type / press keys like `enter`, `tab`, `ctrl+a` |
@@ -32,6 +33,10 @@ It is an **MCP server**, so any LLM harness that supports MCP can use it as a se
 The fixed sequences report back either `ok` or exactly which step stopped and why (`failed`, `needs_human`, or `not_configured`), so the LLM can look at the screen and fix just that step.
 
 ## Setup
+
+Quickest: tell your agent (for example zWork) to clone this repo and follow [SETUP.md](SETUP.md). Or run `python install.py` in this folder, which does the zWork setup.
+
+By hand:
 
 1. Install Python 3.10+ (python.org, or whatever IT provides).
 2. In this folder: `pip install -r requirements.txt`

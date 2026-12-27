@@ -20,7 +20,8 @@ How to use it:
 1. Prefer the task tools first: open_patient, export_plan (or run_task). They run a fixed, checked sequence and
    tell you exactly which step stopped and why.
 2. If a task stops, look with read_screen (text + positions, cheap) or screenshot (image), fix just that step
-   with click_text / click_image / type_text / press_key, then continue.
+   with click_text / hover_text / scroll / click_image / type_text / press_key, then continue.
+   If a plan is not in the list, scroll the list and read the screen again until it shows or the list stops changing.
 3. Find things by their visible text with click_text. For empty boxes, click next to their label using dx/dy,
    or use a saved picture with click_image.
 4. Coordinates in every tool are pixels of the screenshot this server returns.
@@ -92,6 +93,19 @@ def click_image(name: str, button: str = "left", clicks: int = 1, dx: int = 0, d
                 window: str | None = None) -> dict:
     """Click a saved picture (anchor), e.g. an empty search box or an icon-only button. See list_anchors."""
     return _do(lambda: ops.click_image(name, button, clicks, dx, dy), window)
+
+
+@mcp.tool()
+def hover_text(text: str, nth: int = 1, window: str | None = None) -> dict:
+    """Move the mouse onto visible text without clicking, e.g. to open the Export submenu."""
+    return _do(lambda: ops.hover_text(text, nth), window)
+
+
+@mcp.tool()
+def scroll(x: int, y: int, direction: str = "down", notches: int = 3, window: str | None = None) -> dict:
+    """Scroll the mouse wheel over a point in screenshot pixels, e.g. a long plan list. direction: up|down.
+    Read the screen again afterwards."""
+    return _do(lambda: ops.scroll(x, y, direction, notches), window)
 
 
 @mcp.tool()
