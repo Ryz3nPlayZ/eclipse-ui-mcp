@@ -1,4 +1,6 @@
 """Find a small saved picture (an "anchor", e.g. an empty search box or an icon) inside a screenshot."""
+import hashlib
+
 import numpy as np
 from PIL import Image
 
@@ -30,3 +32,9 @@ def find_image(screen: Image.Image, anchor: Image.Image):
     ncc = corr / (np.sqrt(var) * norm_t)
     y, x = np.unravel_index(int(np.argmax(ncc)), ncc.shape)
     return float(ncc[y, x]), (int(x), int(y), int(x) + w, int(y) + h)
+
+
+def screen_id(img) -> str:
+    """Short fingerprint of what a window looks like. Coarse, so a blinking caret rarely changes it."""
+    small = img.convert("L").resize((160, 100), Image.BOX).point(lambda v: v >> 4)
+    return hashlib.sha1(small.tobytes()).hexdigest()[:8]

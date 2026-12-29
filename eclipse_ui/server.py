@@ -22,6 +22,8 @@ How to use it:
 2. If a task stops, look with read_screen (text + positions, cheap) or screenshot (image), fix just that step
    with click_text / hover_text / scroll / click_image / type_text / press_key, then continue.
    If a plan is not in the list, scroll the list and read the screen again until it shows or the list stops changing.
+   Every action replies with a "screen" code. If it is the same after an action as before, nothing changed.
+   To move several rows or fields at once, use press_key with repeat.
 3. Find things by their visible text with click_text. For empty boxes, click next to their label using dx/dy,
    or use a saved picture with click_image.
 4. Coordinates in every tool are pixels of the screenshot this server returns.

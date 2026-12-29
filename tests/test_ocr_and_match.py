@@ -51,3 +51,13 @@ def test_picture_anchor_is_found_where_it_is():
     moved.paste(screen.crop((0, 0, 600, 300)), (0, 40))                     # whole UI shifted down 40px
     score, box = match.find_image(moved, anchor)
     assert score > 0.95 and box[:2] == (296, 96)
+
+
+def test_screen_id_changes_when_the_highlight_moves():
+    def rows(selected):
+        img = Image.new("RGB", (1200, 800), "white")
+        ImageDraw.Draw(img).rectangle([40, 40 + 30 * selected, 600, 68 + 30 * selected], fill=(0, 90, 200))
+        return img
+
+    assert match.screen_id(rows(1)) == match.screen_id(rows(1))
+    assert match.screen_id(rows(1)) != match.screen_id(rows(2))

@@ -138,6 +138,16 @@ class Ops:
         self._guard_screen()
 
     # ---------------------------------------------------------------- acting
+    def _acted(self, **result) -> dict:
+        """Add a fingerprint of the window as it is now. Without it, pressing Down again gives the same
+        reply even though the highlight moved, and an agent's repeat guard reads that as a stuck loop."""
+        try:
+            l, t, r, b = winutil.client_rect(self.hwnd)
+            result["screen"] = match.screen_id(ImageGrab.grab(bbox=(l, t, r, b), all_screens=True))
+        except Exception:
+            pass    # the action already happened (the window may have closed); never report it as failed
+        return result
+
     def _click_window_px(self, x, y, button="left", clicks=1):
         """x, y in full-resolution window pixels."""
         w, h = self._full.size
@@ -164,13 +174,13 @@ class Ops:
         self._click_window_px(x, y, button, clicks)
         self.log(action="click_text", query=text, found=m.text, score=round(m.score, 2), button=button,
                  clicks=clicks, nth=nth, dx=dx, dy=dy)
-        return {"clicked": m.text, "at": [round(x * self.scale), round(y * self.scale)], "score": round(m.score, 2)}
+        return self._acted(clicked=m.text, at=[round(x * self.scale), round(y * self.scale)], score=round(m.score, 2))
 
     def click_at(self, x, y, button="left", clicks=1):
         self._check_screen()
         self._click_window_px(x / self.scale, y / self.scale, button, clicks)
         self.log(action="click_at", x=x, y=y, button=button, clicks=clicks)
-        return {"clicked_at": [x, y]}
+        return self._acted(clicked_at=[x, y])
 
     def click_image(self, name, button="left", clicks=1, dx=0, dy=0, threshold=0.9):
         path = self.anchors / f"{name}.png"
@@ -184,7 +194,7 @@ class Ops:
         x, y = (box[0] + box[2]) / 2 + dx / self.scale, (box[1] + box[3]) / 2 + dy / self.scale
         self._click_window_px(x, y, button, clicks)
         self.log(action="click_image", name=name, score=round(score, 2), button=button, clicks=clicks)
-        return {"clicked": name, "score": round(score, 2)}
+        return self._acted(clicked=name, score=round(score, 2))
 
     def save_anchor(self, name, left, top, right, bottom):
         if not re.fullmatch(r"[A-Za-z0-9_\-]{1,40}", name):
@@ -216,7 +226,7 @@ class Ops:
             pyautogui.write(text, interval=0.03)
             time.sleep(self.cfg.get("settle_seconds", 0.5))
         self.log(action="type", text=text, clear_first=clear_first)
-        return {"typed": len(text)}
+        return self._acted(typed=len(text))
 
     def press_key(self, keys, repeat=1):
         combo = keys.lower().replace(" ", "")
@@ -230,7 +240,7 @@ class Ops:
                 pyautogui.hotkey(*parts)
             time.sleep(self.cfg.get("settle_seconds", 0.5))
         self.log(action="key", keys=keys, repeat=repeat)
-        return {"pressed": keys}
+        return self._acted(pressed=keys)
 
     def hover_text(self, text, nth=1):
         """Move the mouse onto text without clicking, to open a submenu."""
@@ -244,7 +254,7 @@ class Ops:
             pyautogui.moveTo(round(self.origin[0] + x), round(self.origin[1] + y), duration=0.15)
             time.sleep(self.cfg.get("settle_seconds", 0.5))
         self.log(action="hover", query=text, found=ms[nth - 1].text)
-        return {"hovering": ms[nth - 1].text}
+        return self._acted(hovering=ms[nth - 1].text)
 
     def scroll(self, x, y, direction="down", notches=3):
         """Turn the mouse wheel over a point (screenshot pixels), e.g. over a long plan list."""
@@ -263,7 +273,7 @@ class Ops:
             pyautogui.scroll(120 * notches * (1 if direction == "up" else -1))
             time.sleep(self.cfg.get("settle_seconds", 0.5))
         self.log(action="scroll", x=x, y=y, direction=direction, notches=notches)
-        return {"scrolled": direction, "notches": notches}
+        return self._acted(scrolled=direction, notches=notches)
 
     def wait_for_text(self, text, timeout=30, gone=False):
         end = time.time() + timeout
